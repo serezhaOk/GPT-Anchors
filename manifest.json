@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "📍 ChatGPT Prompt Anchors",
+  "version": "1.0.0",
+  "description": "Navigate long ChatGPT conversations by your prompts. Runs locally. No data leaves your browser.",
+  "permissions": [],
+  "host_permissions": [
+    "https://chat.openai.com/*",
+    "https://chatgpt.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "src/contentScript.js"
+      ],
+      "css": [
+        "src/styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
+
+
+

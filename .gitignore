@@ -1,0 +1,5 @@
+s.DS_Store
+.env
+.vscode
+.idea
+

@@ -1,0 +1,74 @@
+#chatgpt-anchor-nav-container {
+  position: fixed;
+  top: 96px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0px;
+  max-height: calc(100vh - 140px);
+  padding: 4px 0;
+  pointer-events: none; /* кликаем только по якорям */
+}
+
+#chatgpt-anchor-nav-container * {
+  box-sizing: border-box;
+}
+
+.chatgpt-anchor-nav-item {
+  pointer-events: auto;
+  position: relative;
+  width: 40px; /* область наведения и клика */
+  height: 24px; /* увеличенный хитбокс по вертикали */
+  cursor: pointer;
+}
+
+.chatgpt-anchor-nav-item::before {
+  content: "";
+  position: absolute;
+  right: 0; /* выравниваем по правому краю, чтобы рост шёл влево */
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 2px;
+  border-radius: 999px;
+  background: #747474;
+  opacity: 1;
+  transition: width 0.15s ease-out, opacity 0.15s ease-out, transform 0.15s ease-out,
+    background 0.15s ease-out;
+}
+
+.chatgpt-anchor-nav-item:hover::before {
+  width: 32px;
+  background: white;
+}
+
+.chatgpt-anchor-nav-item::after {
+  content: attr(data-label);
+  position: absolute;
+  right: 110%;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 3px 10px;
+  border-radius: 2px;
+  background: #2f2f2f;
+  color: white;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.chatgpt-anchor-nav-item:hover::after {
+  opacity: 1;
+  transform: translate(-2px, -50%);
+}
+
