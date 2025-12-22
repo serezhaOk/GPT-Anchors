@@ -44,6 +44,11 @@
   background: white;
 }
 
+/* Светлая тема: используем тёмный цвет для hover */
+.chatgpt-anchor-nav-container--light .chatgpt-anchor-nav-item:hover::before {
+  background: #171717;
+}
+
 .chatgpt-anchor-nav-item::after {
   content: attr(data-label);
   position: absolute;
@@ -70,5 +75,11 @@
 .chatgpt-anchor-nav-item:hover::after {
   opacity: 1;
   transform: translate(-2px, -50%);
+}
+
+/* Светлая тема: обновляем цвет tooltip для лучшей видимости */
+.chatgpt-anchor-nav-container--light .chatgpt-anchor-nav-item::after {
+  background: #f5f5f5;
+  color: #171717;
 }
 

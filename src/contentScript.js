@@ -11,13 +11,76 @@
   /** @type {{ messageEl: HTMLElement; anchorEl: HTMLElement }[]} */
   const anchors = [];
 
+  function detectTheme() {
+    // Проверяем классы на html и body
+    const html = document.documentElement;
+    const body = document.body;
+    
+    // Проверяем классы, которые могут указывать на тему
+    const htmlClasses = html.className.toLowerCase();
+    const bodyClasses = body.className.toLowerCase();
+    
+    if (
+      htmlClasses.includes('dark') ||
+      bodyClasses.includes('dark') ||
+      html.getAttribute('data-theme') === 'dark' ||
+      body.getAttribute('data-theme') === 'dark'
+    ) {
+      return 'dark';
+    }
+    
+    if (
+      htmlClasses.includes('light') ||
+      bodyClasses.includes('light') ||
+      html.getAttribute('data-theme') === 'light' ||
+      body.getAttribute('data-theme') === 'light'
+    ) {
+      return 'light';
+    }
+    
+    // Альтернативный способ: проверяем computed style фона страницы
+    try {
+      const bgColor = window.getComputedStyle(body).backgroundColor;
+      // Если фон светлый (например, белый или близкий к белому), это светлая тема
+      const rgb = bgColor.match(/\d+/g);
+      if (rgb && rgb.length >= 3) {
+        const r = parseInt(rgb[0], 10);
+        const g = parseInt(rgb[1], 10);
+        const b = parseInt(rgb[2], 10);
+        // Если средняя яркость > 200, считаем светлой темой
+        const brightness = (r + g + b) / 3;
+        if (brightness > 200) {
+          return 'light';
+        }
+      }
+    } catch (e) {
+      // Игнорируем ошибки
+    }
+    
+    // По умолчанию считаем тёмной темой (как было раньше)
+    return 'dark';
+  }
+
+  function updateThemeClass() {
+    const container = document.getElementById(CONTAINER_ID);
+    if (!container) return;
+    
+    const theme = detectTheme();
+    container.classList.remove('chatgpt-anchor-nav-container--dark', 'chatgpt-anchor-nav-container--light');
+    container.classList.add(`chatgpt-anchor-nav-container--${theme}`);
+  }
+
   function createContainer() {
     let container = document.getElementById(CONTAINER_ID);
-    if (container) return container;
+    if (container) {
+      updateThemeClass();
+      return container;
+    }
 
     container = document.createElement("div");
     container.id = CONTAINER_ID;
     document.body.appendChild(container);
+    updateThemeClass();
     return container;
   }
 
@@ -129,6 +192,30 @@
     });
   }
 
+  function initThemeObserver() {
+    const themeObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (
+          mutation.type === 'attributes' &&
+          (mutation.attributeName === 'class' || mutation.attributeName === 'data-theme')
+        ) {
+          updateThemeClass();
+          break;
+        }
+      }
+    });
+
+    // Отслеживаем изменения на html и body
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme'],
+    });
+    themeObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme'],
+    });
+  }
+
   function init() {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => {
@@ -136,12 +223,14 @@
         scanExistingMessages();
         initObserver();
         initUrlWatcher();
+        initThemeObserver();
       });
     } else {
       createContainer();
       scanExistingMessages();
       initObserver();
       initUrlWatcher();
+      initThemeObserver();
     }
   }
 
